@@ -8,12 +8,14 @@ import (
 )
 
 func main() {
-	result, err := commandcenter.Execute([]commandcenter.Command{
-		{ID: "primary", Action: "publication", Priority: 5},
-		{ID: "secondary", Action: "publication", Priority: 2},
-	})
+	data := commandcenter.SampleDataset()
+	result, err := commandcenter.Analyze(data, data.Programs[0].StartsAt)
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Printf("Media production: %v\n", result.Accepted)
+	fmt.Printf("Programming inventory: %d programs (%d scheduled)\n", result.ProgramCount, result.ProgramsByStatus["scheduled"])
+	fmt.Printf("Open incidents: %d (%d critical)\n", result.Incidents.Open, result.Incidents.Critical)
+	for _, slot := range result.ReleaseCapacity {
+		fmt.Printf("Release capacity %s/%s: %d of %d minutes (%.1f%%)\n", slot.Channel, slot.SlotID, slot.PlannedMinutes, slot.CapacityMinutes, slot.Utilization)
+	}
 }
